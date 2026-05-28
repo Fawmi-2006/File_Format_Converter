@@ -1,0 +1,118 @@
+// Prisma Schema — MatrixConvert
+// Database: SQLite (dev) / PostgreSQL (prod-ready)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  avatar       String?
+  role         String   @default("user") // "user" | "admin"
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  conversions        Conversion[]
+  favoriteConversions FavoriteConversion[]
+  apiKeys            ApiKey[]
+  activityLogs       ActivityLog[]
+  refreshTokens      RefreshToken[]
+
+  @@map("users")
+}
+
+model Conversion {
+  id                String   @id @default(cuid())
+  userId            String?
+  originalFileName  String
+  convertedFileName String?
+  originalPath      String
+  convertedPath     String?
+  sourceFormat      String
+  targetFormat      String
+  status            String   @default("pending") // "pending" | "processing" | "completed" | "failed"
+  fileSize          Int      @default(0)
+  convertedSize     Int?
+  errorMessage      String?
+  options           String?  // JSON string of conversion options
+  downloadCount     Int      @default(0)
+  expiresAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("conversions")
+}
+
+model FavoriteConversion {
+  id           String   @id @default(cuid())
+  userId       String
+  sourceFormat String
+  targetFormat String
+  label        String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceFormat, targetFormat])
+  @@map("favorite_conversions")
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String   @unique
+  label     String?
+  lastUsed  DateTime?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("api_keys")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  details   String?  // JSON string of additional details
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("activity_logs")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}

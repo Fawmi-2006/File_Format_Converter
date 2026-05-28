@@ -1,0 +1,30 @@
+FROM node:20-alpine AS base
+WORKDIR /app
+
+# Install system dependencies for sharp, libreoffice-convert
+RUN apk add --no-cache \
+    libreoffice \
+    python3 \
+    make \
+    g++ \
+    vips-dev
+
+# Server build
+FROM base AS server-build
+COPY server/package*.json ./server/
+WORKDIR /app/server
+RUN npm ci --only=production
+COPY server/ ./
+COPY prisma/ ../prisma/
+RUN npx prisma generate
+
+# Production image
+FROM node:20-alpine AS server-production
+RUN apk add --no-cache libreoffice vips
+WORKDIR /app
+COPY --from=server-build /app/server ./server
+COPY --from=server-build /app/prisma ./prisma
+RUN mkdir -p uploads converted data
+
+EXPOSE 3001
+CMD ["node", "server/src/index.js"]

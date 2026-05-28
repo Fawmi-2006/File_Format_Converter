@@ -1,0 +1,47 @@
+# Node modules
+node_modules/
+*/node_modules/
+
+# Environment files
+.env
+*.env
+!*.env.example
+
+# Build outputs
+client/dist/
+server/dist/
+
+# SQLite database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Uploaded & converted files
+uploads/
+converted/
+!uploads/.gitkeep
+!converted/.gitkeep
+
+# Prisma
+prisma/migrations/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Cache
+.cache/
+*.cache
+
+# Coverage
+coverage/
